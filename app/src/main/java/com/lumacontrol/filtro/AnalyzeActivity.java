@@ -37,6 +37,7 @@ public class AnalyzeActivity extends Ui {
         strip();
         col.addView(caption("Trabajos"));
         for (int j : new int[]{Jobs.BASIC, Jobs.FACES, Jobs.MEANING}) job(j);
+        if (modelOk()) job(Jobs.PETS);
         if (!Meaning.error.isEmpty()) { TextView e = text("⚠️ " + Meaning.error, 13, RED, false); e.setPadding(dp(4), dp(8), dp(4), 0); col.addView(e); }
         found();
         tips();
@@ -48,7 +49,7 @@ public class AnalyzeActivity extends Ui {
     // ---------- hero ----------
     private void hero() {
         int ok = 0, all = 0; long eta = 0;
-        for (int j = 0; j < Jobs.N; j++) { if (j == Jobs.MEANING && !modelOk()) continue; ok += st.ok[j]; all += st.all[j]; eta += (long) st.left[j] * Jobs.ms(this, j); }
+        for (int j = 0; j < Jobs.N; j++) { if ((j == Jobs.MEANING || j == Jobs.PETS) && !modelOk()) continue; ok += st.ok[j]; all += st.all[j]; eta += (long) st.left[j] * Jobs.ms(this, j); }
         if (Jobs.running >= 0 && Jobs.total > 0) { int j = Jobs.running; long per = Jobs.done > 0 ? (System.currentTimeMillis() - Jobs.startedAt) / Jobs.done : Jobs.ms(this, j); eta += (long) st.left[j] * (per - Jobs.ms(this, j)); }
         float f = all == 0 ? 1f : ok / (float) all;
         boolean busy = Jobs.busy();
@@ -172,8 +173,12 @@ public class AnalyzeActivity extends Ui {
     // ---------- what it found ----------
     private static final String[][] FOUND = {{Jobs.F_DUP, "⧉", "copias exactas"}, {Jobs.F_MEME, "🗯", "memes, cadenas, saludos"}, {Jobs.F_CAP, "📱", "capturas de pantalla"},
         {Jobs.F_BLUR, "🌫", "fotos movidas o desenfocadas"}, {Jobs.F_DARK, "🌑", "casi negras"}, {Jobs.F_BURN, "☀️", "casi blancas"},
-        {Jobs.F_DOC, "📄", "recibos y papeles"}, {Jobs.F_FACE, "🙂", "fotos con gente"}};
-    private static final int[] FCOL = {0xff10a36a, 0xffe0479e, 0xffe8365d, 0xff2a7bff, 0xff3a3a46, 0xffff7a1a, 0xff5b4cf0, 0xffaf52de};
+        {Jobs.F_DOC, "📄", "recibos y papeles"}, {Jobs.F_FACE, "🙂", "fotos con gente"},
+        {Jobs.F_CHAIN, "🌸", "buenos días, flores, bendiciones"}, {Jobs.F_EXPIRE, "⌛", "códigos, boletos, pagos de hace +30 días"}, {Jobs.F_IMPORTANT, "🪪", "cédula, facturas, recibos · protegidos"},
+        {Jobs.F_EYES, "😑", "alguien con los ojos cerrados"}, {Jobs.F_BURST, "📸", "casi iguales: ya elegí la mejor"}, {Jobs.F_BIGVID, "🎬", "videos de +16 MB: se pueden comprimir"},
+        {Jobs.F_PRIVATE, "🔒", "parecen privadas: pásalas a la bóveda"}, {Jobs.F_DESIGN, "🎨", "páginas, apps, afiches: tus referentes"}};
+    private static final int[] FCOL = {0xff10a36a, 0xffe0479e, 0xffe8365d, 0xff2a7bff, 0xff3a3a46, 0xffff7a1a, 0xff5b4cf0, 0xffaf52de,
+        0xffe0479e, 0xffff7a1a, 0xff2a7bff, 0xff5b4cf0, 0xff10a36a, 0xffff375f, 0xff3a3a46, 0xff9b4dff};
     private void found() { foundTiles(this, col, st, false); }
     /** «Lo que encontré» tiles (also on the home screen, with «Todas» first). */
     static void foundTiles(Ui a, LinearLayout col, Jobs.Stats st, boolean withAll) {
@@ -198,6 +203,24 @@ public class AnalyzeActivity extends Ui {
         if (show.size() % 2 == 1) { LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(0, 1, 1); fl.leftMargin = a.dp(10); row.addView(new View(a), fl); }
     }
     private void open(String title, List<Media.Item> l) { open(this, title, l); }
+    /** Same findings as a compact list (home screen). */
+    static void foundList(Ui a, LinearLayout g, Jobs.Stats st) {
+        boolean first = true;
+        for (int i = 0; i < FOUND.length; i++) {
+            String key = FOUND[i][0]; List<Media.Item> l = st.found.get(key); if (l == null || l.isEmpty()) continue;
+            if (!first) { View sep = new View(a); sep.setBackgroundColor(a.SEP); LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-1, 1); sl.leftMargin = a.dp(58); g.addView(sep, sl); }
+            first = false;
+            LinearLayout r = new LinearLayout(a); r.setGravity(Gravity.CENTER_VERTICAL); r.setPadding(a.dp(16), a.dp(11), a.dp(14), a.dp(11));
+            TextView ic = a.text(FOUND[i][1], 17, a.FG, false); ic.setGravity(Gravity.CENTER); ic.setBackground(a.round((FCOL[i] & 0x00ffffff) | 0x22000000, 10)); r.addView(ic, new LinearLayout.LayoutParams(a.dp(32), a.dp(32)));
+            LinearLayout tx = new LinearLayout(a); tx.setOrientation(LinearLayout.VERTICAL); tx.setPadding(a.dp(12), 0, 0, 0);
+            tx.addView(a.text(key, 15, a.FG, true)); tx.addView(a.text(FOUND[i][2] + " · " + Media.mb(st.bytes.getOrDefault(key, 0L)), 12, a.MUTED, false));
+            r.addView(tx, new LinearLayout.LayoutParams(0, -2, 1));
+            r.addView(a.display(n(l.size()), 17, FCOL[i], 800));
+            TextView chev = a.text("›", 20, a.MUTED, false); chev.setPadding(a.dp(8), 0, 0, a.dp(2)); r.addView(chev);
+            r.setOnClickListener(v -> open(a, key, l)); g.addView(r);
+        }
+        if (first) g.addView(a.text("Todavía no hay nada. Toca «Analizar».", 14, a.MUTED, false));
+    }
     static void open(Ui a, String title, List<Media.Item> l) {
         long[] ids = new long[l.size()]; for (int i = 0; i < ids.length; i++) ids[i] = l.get(i).id;
         a.startActivity(new Intent(a, AllActivity.class).putExtra("ids", ids).putExtra("title", title));
@@ -212,6 +235,10 @@ public class AnalyzeActivity extends Ui {
         tip(t, Jobs.F_DARK, "%d fotos casi negras (%s)", "Suelen ser tomas accidentales.");
         tip(t, Jobs.F_BURN, "%d fotos casi blancas (%s)", "Quemadas o tomadas contra la luz.");
         tip(t, Jobs.F_CAP, "%d capturas de pantalla (%s)", "Muchas ya no sirven.");
+        tip(t, Jobs.F_EXPIRE, "%d capturas que ya caducaron (%s)", "Códigos, boletos y comprobantes de hace más de un mes.");
+        tip(t, Jobs.F_BURST, "%d fotos de ráfaga sobran (%s)", "De cada grupo de casi iguales ya dejé afuera la mejor.");
+        tip(t, Jobs.F_BIGVID, "%d videos pesados (%s)", "Elígelos y toca Comprimir: quedan en 720p y el original va a la papelera.");
+        tip(t, Jobs.F_PRIVATE, "%d fotos parecen privadas (%s)", "Revísalas y pásalas a la bóveda con candado.");
         if (t.isEmpty()) return;
         t.sort((a, b) -> Long.compare((long) b[3], (long) a[3]));
         col.addView(caption("Recomendaciones"));

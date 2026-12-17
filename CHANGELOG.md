@@ -1,5 +1,16 @@
 # Cambios
 
+## 2026-12-17
+- Buscar y Todas son una sola vista («Buscar»), que entiende personas, mascotas, chats, videos y fechas y aprende de «sí era / no era».
+- Mascotas dentro de Personas: MediaPipe recorta perros y gatos y Gemma los reconoce por nombre.
+- «Buscar más»: candidatos de una persona o mascota para confirmar sí / no / no sé.
+- Nuevos hallazgos: ojos cerrados, cadenas y saludos, capturas que caducan, documentos importantes, ráfagas, videos pesados, para la bóveda y referentes de diseño.
+- Reglas automáticas y limpieza semanal; comprimir videos.
+- Visor con barras de íconos, deslizar entre fotos, fondo de pantalla y abrir en la galería.
+- Un solo menú Enviar: carpeta en el celular, WhatsApp, Google Fotos, Drive, OneDrive y todas las apps.
+- Quitado «Calidad alta» (el modelo no admite más de 70 tokens por imagen).
+- README en inglés con versión en español.
+
 ## 2026-12-16
 - Encabezado con contador junto al título y botones: tamaño (tocar cambia, mantener despliega), Elegir (1 toque elegir, 2 todas, 3 salir), precisión, una por una y enviar.
 - Buscar usa la misma vista que todo lo demás: filtros, orden, chats y selección.

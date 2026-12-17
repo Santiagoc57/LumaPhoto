@@ -15,13 +15,12 @@ abstract class Ui extends Activity {
     static final int BG = 0xfff4f4fa, CARD = 0xffffffff, SEP = 0xffe8e8ef, FG = 0xff1b1b23, MUTED = 0xff70707c, ACC = 0xff5b4cf0, ACC2 = 0xffece9ff, GREEN = 0xff17a663, GREEN2 = 0xffdcf5e8, RED = 0xffe5484d, RED2 = 0xffffe4e4;
     static final int REQ_RESTORE = 42, REQ_PURGE = 43;
     static final int REQ_TRASH = 41;
+    /** How many of our screens are on: the analysis gives them room while you use the app. */
+    static volatile int shown;
+    @Override protected void onResume() { super.onResume(); shown++; if (sent != null && sentAway) originals(); }
+    @Override protected void onPause() { super.onPause(); shown = Math.max(0, shown - 1); if (sent != null) sentAway = true; }
     @Override public void setContentView(View v) {
-        if (this instanceof MainActivity || this instanceof ViewerActivity) { super.setContentView(v); return; }
-        FrameLayout f = new FrameLayout(this); f.addView(v, new FrameLayout.LayoutParams(-1, -1));
-        TextView back = text("‹", 26, FG, false); back.setGravity(Gravity.CENTER); back.setPadding(0, 0, dp(2), dp(4));
-        back.setBackground(round(CARD, 99)); back.setElevation(dp(3)); back.setOnClickListener(x -> onBackPressed());
-        FrameLayout.LayoutParams l = new FrameLayout.LayoutParams(dp(38), dp(38)); l.leftMargin = dp(12); l.topMargin = dp(4);
-        f.addView(back, l); super.setContentView(f);
+        super.setContentView(v); // no back button: Android's back gesture / button
     }
     int dp(float v) { return Math.round(v * getResources().getDisplayMetrics().density); }
     TextView text(CharSequence s, float sp, int color, boolean bold) {
@@ -140,7 +139,7 @@ abstract class Ui extends Activity {
         t.setElevation(dp(14)); t.setContentDescription("Compartir en WhatsApp"); press(t, r); return t;
     }
     void openViewer(Media.Item it) {
-        startActivity(new Intent(this, ViewerActivity.class).putExtra("uri", it.uri.toString()).putExtra("video", it.video));
+        startActivity(new Intent(this, ViewerActivity.class).putExtra("uri", it.uri.toString()).putExtra("video", it.video).putExtra("chat", it.chat));
     }
 
     // ---------- thumbnails, cells, hold-to-peek ----------
@@ -236,6 +235,47 @@ abstract class Ui extends Activity {
         }
         return seg;
     }
+    /** Line icon (white vector, tinted). */
+    ImageView icon(int res, int color, int sizeDp) { ImageView i = new ImageView(this); i.setImageResource(res); i.setColorFilter(color); i.setLayoutParams(new LinearLayout.LayoutParams(dp(sizeDp), dp(sizeDp))); return i; }
+    /** Round icon-only button (40 dp). */
+    ImageView iconButton(int res, String desc, Runnable r) {
+        ImageView b = new ImageView(this); b.setImageResource(res); b.setColorFilter(FG); b.setPadding(dp(9), dp(9), dp(9), dp(9)); b.setContentDescription(desc);
+        b.setBackground(round(CARD, 99)); b.setElevation(dp(1)); press(b, r);
+        LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(dp(40), dp(40)); l.leftMargin = dp(6); l.topMargin = l.bottomMargin = dp(2); b.setLayoutParams(l); return b;
+    }
+    /** Menu chip: line icon + label + ▾ (Orden, Chats, Filtros, Sin…). */
+    TextView menuChip(int res, String label, boolean on) {
+        TextView t = text(label, 13.5f, on ? 0xffffffff : FG, true); t.setGravity(Gravity.CENTER_VERTICAL); t.setSingleLine(true);
+        android.graphics.drawable.Drawable d = getDrawable(res).mutate(); d.setTint(on ? 0xffffffff : FG); d.setBounds(0, 0, dp(17), dp(17));
+        android.graphics.drawable.Drawable e = getDrawable(R.drawable.ln_expand).mutate(); e.setTint(on ? 0xffffffff : MUTED); e.setBounds(0, 0, dp(16), dp(16));
+        t.setCompoundDrawables(d, null, e, null); t.setCompoundDrawablePadding(dp(6));
+        t.setPadding(dp(12), dp(8), dp(8), dp(8)); t.setBackground(round(on ? FG : CARD, 99)); if (!on) t.setElevation(dp(1)); return t;
+    }
+    /** Bottom sheet with rounded top. */
+    android.app.Dialog sheet(String title, View content) {
+        android.app.Dialog d = new android.app.Dialog(this);
+        LinearLayout box = new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL); box.setPadding(dp(20), dp(10), dp(20), dp(24));
+        GradientDrawable bg = new GradientDrawable(); bg.setColor(CARD); bg.setCornerRadii(new float[]{dp(26), dp(26), dp(26), dp(26), 0, 0, 0, 0}); box.setBackground(bg);
+        View grab = new View(this); grab.setBackground(round(0xffd9d8e3, 99)); LinearLayout.LayoutParams gl = new LinearLayout.LayoutParams(dp(40), dp(5)); gl.gravity = Gravity.CENTER_HORIZONTAL; box.addView(grab, gl);
+        if (title != null) box.addView(display(title, 20, FG, 800), lp(-2, -2, 14));
+        ScrollView sv = new ScrollView(this); sv.addView(content); box.addView(sv, new LinearLayout.LayoutParams(-1, -2));
+        d.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE); d.setContentView(box);
+        android.view.Window w = d.getWindow(); w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0)); w.setGravity(Gravity.BOTTOM);
+        w.setLayout(-1, -2); w.getAttributes().windowAnimations = android.R.style.Animation_InputMethod;
+        content.measure(View.MeasureSpec.makeMeasureSpec(getResources().getDisplayMetrics().widthPixels - dp(40), View.MeasureSpec.EXACTLY), 0);
+        int max = (int) (getResources().getDisplayMetrics().heightPixels * 0.72f); if (content.getMeasuredHeight() > max) sv.setLayoutParams(new LinearLayout.LayoutParams(-1, max));
+        d.show(); return d;
+    }
+    /** One row of a sheet: label, count on the right, checked state. */
+    View sheetRow(String label, String right, boolean on, Runnable r) {
+        LinearLayout row = new LinearLayout(this); row.setGravity(Gravity.CENTER_VERTICAL); row.setPadding(dp(14), dp(12), dp(14), dp(12));
+        row.setBackground(round(on ? ACC2 : 0x00000000, 14));
+        row.addView(text(label, 15.5f, on ? ACC : FG, on), new LinearLayout.LayoutParams(0, -2, 1));
+        if (right != null) row.addView(text(right, 14, on ? ACC : MUTED, false));
+        if (on) { ImageView ck = icon(R.drawable.ln_selected, ACC, 18); ((LinearLayout.LayoutParams) ck.getLayoutParams()).leftMargin = dp(10); row.addView(ck); }
+        row.setOnClickListener(v -> r.run()); return row;
+    }
+    TextView sheetHeader(String s) { TextView t = text(s.toUpperCase(new Locale("es")), 12, MUTED, true); t.setLetterSpacing(0.06f); t.setPadding(dp(14), dp(16), 0, dp(4)); return t; }
     TextView chip(String s, int bg, int fg) { TextView t = text(s, 14, fg, true); t.setPadding(dp(14), dp(8), dp(14), dp(8)); t.setBackground(round(bg, 99)); return t; }
 
     private List<Media.Item> restoring = new ArrayList<>(); private Runnable afterOther;
@@ -256,7 +296,13 @@ abstract class Ui extends Activity {
 
     private List<Media.Item> trashing = new ArrayList<>();
     private Runnable afterTrash;
-    void trash(List<Media.Item> items, Runnable after) {
+    void trash(List<Media.Item> items0, Runnable after) {
+        List<Media.Item> items = items0;
+        if (items0.size() > 1) { items = new ArrayList<>(); int kept = 0; for (Media.Item it : items0) if (Auto.important(this, it)) kept++; else items.add(it);
+            if (kept > 0) Toast.makeText(this, "Dejé " + kept + (kept == 1 ? " documento importante" : " documentos importantes") + " (bórralos de a uno si de verdad quieres)", Toast.LENGTH_LONG).show(); }
+        trashNow(items, after);
+    }
+    private void trashNow(List<Media.Item> items, Runnable after) {
         if (items.isEmpty()) { if (after != null) after.run(); return; }
         if (Bin.usable()) { // own trash: no system dialog, can't be wiped by WhatsApp
             Toast.makeText(this, "Moviendo a la papelera…", Toast.LENGTH_SHORT).show();
@@ -288,5 +334,94 @@ abstract class Ui extends Activity {
         }
         trashing = new ArrayList<>();
         Runnable a = afterTrash; afterTrash = null; if (a != null) a.run();
+    }
+    /** «Es…»: these photos are a person (new or one of yours) or a pet. */
+    void pickPerson(List<Media.Item> l, Runnable after) {
+        LinearLayout c = new LinearLayout(this); c.setOrientation(LinearLayout.VERTICAL); android.app.Dialog[] d = new android.app.Dialog[1];
+        Runnable[] done = new Runnable[1];
+        java.util.function.Consumer<String> put = name -> { d[0].dismiss(); new Thread(() -> { Faces.assign(this, name, keysOf(l)); runOnUiThread(() -> {
+            Toast.makeText(this, l.size() + (l.size() == 1 ? " foto" : " fotos") + " en " + name, Toast.LENGTH_SHORT).show(); if (after != null) after.run(); }); }).start(); };
+        c.addView(sheetRow("＋ Nueva persona…", null, false, () -> {
+            android.widget.EditText e = new android.widget.EditText(this); e.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_CAP_WORDS); e.setHint("Nombre");
+            FrameLayout f = new FrameLayout(this); f.setPadding(dp(20), dp(8), dp(20), 0); f.addView(e);
+            new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert).setTitle("¿Quién es?").setView(f)
+                .setPositiveButton("Guardar", (x, w) -> { String n = e.getText().toString().trim(); if (!n.isEmpty()) put.accept(n); }).setNegativeButton("Cancelar", null).show(); }));
+        c.addView(sheetRow("＋ Nueva mascota…", null, false, () -> {
+            android.widget.EditText e = new android.widget.EditText(this); e.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_CAP_WORDS); e.setHint("Nombre de la mascota");
+            FrameLayout f = new FrameLayout(this); f.setPadding(dp(20), dp(8), dp(20), 0); f.addView(e);
+            new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert).setTitle("¿Cómo se llama?").setView(f)
+                .setPositiveButton("Guardar", (x, w) -> { String n = e.getText().toString().trim(); if (!n.isEmpty()) putPet(n, l, d[0], after); }).setNegativeButton("Cancelar", null).show(); }));
+        List<String> pets = Find.pets(this);
+        if (!pets.isEmpty()) c.addView(sheetHeader("Tus mascotas"));
+        for (String n : pets) c.addView(sheetRow("🐾 " + n, null, false, () -> putPet(n, l, d[0], after)));
+        List<String> names = new ArrayList<>(Faces.named(this).keySet());
+        if (!names.isEmpty()) c.addView(sheetHeader("Tus personas"));
+        for (String n : names) c.addView(sheetRow(n, null, false, () -> put.accept(n)));
+        d[0] = sheet("¿Quién es?", c);
+    }
+    private void putPet(String name, List<Media.Item> l, android.app.Dialog d, Runnable after) {
+        d.dismiss(); Find.addPet(this, name, keysOf(l));
+        Toast.makeText(this, l.size() + (l.size() == 1 ? " foto" : " fotos") + " de " + name + " · búscala escribiendo «" + name + "»", Toast.LENGTH_LONG).show();
+        if (after != null) after.run();
+    }
+    static Set<String> keysOf(List<Media.Item> l) { Set<String> s = new HashSet<>(); for (Media.Item it : l) s.add(it.key()); return s; }
+    // ---------- «Enviar»: one list everywhere (grid and viewer) ----------
+    private static final String[][] DEST = {{"💬", "WhatsApp", "com.whatsapp"}, {"☁", "Google Fotos", "com.google.android.apps.photos"},
+        {"📁", "Google Drive · ahí eliges o creas la carpeta", "com.google.android.apps.docs"}, {"🗂", "OneDrive · ahí eliges o creas la carpeta", "com.microsoft.skydrive"}};
+    private List<Media.Item> sent; private boolean sentAway;
+    /** After «¿Y los originales?»: gone = they left this list (trash / moved). */
+    void afterSend(List<Media.Item> l, boolean gone) {}
+    void sendMenu(List<Media.Item> l) {
+        LinearLayout c = new LinearLayout(this); c.setOrientation(LinearLayout.VERTICAL); android.app.Dialog[] d = new android.app.Dialog[1];
+        android.content.pm.PackageManager pm = getPackageManager(); Set<String> done = new HashSet<>();
+        c.addView(sheetRow("📂  Carpeta en el celular · nueva o una tuya", null, false, () -> { d[0].dismiss(); pickFolder(l); }));
+        for (String[] x : DEST) { if (pm.getLaunchIntentForPackage(x[2]) == null) continue; done.add(x[2]);
+            c.addView(sheetRow(x[0] + "  " + x[1], null, false, () -> { d[0].dismiss(); sent = new ArrayList<>(l); sentAway = false; share(l, x[2], null); })); }
+        boolean v = false; for (Media.Item it : l) if (it.video) v = true;
+        List<android.content.pm.ResolveInfo> ri = pm.queryIntentActivities(new Intent(l.size() == 1 ? Intent.ACTION_SEND : Intent.ACTION_SEND_MULTIPLE).setType(v ? "video/*" : "image/*"), 0);
+        ri.sort((a, b) -> String.valueOf(a.loadLabel(pm)).compareToIgnoreCase(String.valueOf(b.loadLabel(pm))));
+        boolean head = false;
+        for (android.content.pm.ResolveInfo r : ri) { String pk = r.activityInfo.packageName; if (done.contains(pk) || pk.equals(getPackageName())) continue;
+            if (!head) { c.addView(sheetHeader("Otras apps")); head = true; }
+            String app = String.valueOf(r.loadLabel(pm)), act = r.activityInfo.name;
+            LinearLayout row = new LinearLayout(this); row.setGravity(Gravity.CENTER_VERTICAL); row.setPadding(dp(14), dp(9), dp(14), dp(9));
+            ImageView ic = new ImageView(this); ic.setImageDrawable(r.loadIcon(pm)); row.addView(ic, new LinearLayout.LayoutParams(dp(28), dp(28)));
+            TextView t = text(app, 15.5f, FG, false); t.setPadding(dp(14), 0, 0, 0); row.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
+            row.setOnClickListener(x -> { d[0].dismiss(); sent = new ArrayList<>(l); sentAway = false; share(l, pk, act); }); c.addView(row); }
+        d[0] = sheet("Enviar " + l.size() + (l.size() == 1 ? " archivo" : " archivos"), c);
+    }
+    void share(List<Media.Item> l, String pkg, String activity) {
+        ArrayList<Uri> u = new ArrayList<>(); boolean v = false, p = false; for (Media.Item it : l) { u.add(it.uri); if (it.video) v = true; else p = true; }
+        Intent i = l.size() == 1 ? new Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_STREAM, u.get(0)) : new Intent(Intent.ACTION_SEND_MULTIPLE).putParcelableArrayListExtra(Intent.EXTRA_STREAM, u);
+        i.setType(v && p ? "*/*" : v ? "video/*" : "image/*").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        if (activity != null) i.setClassName(pkg, activity); else if (pkg != null) i.setPackage(pkg);
+        try { startActivity(i); } catch (Exception e) { sent = null; startActivity(Intent.createChooser(i, "Enviar")); }
+    }
+    /** Pictures/<carpeta>: copies them there (they show up in the gallery), then asks what to do with the originals. */
+    private void pickFolder(List<Media.Item> l) {
+        LinearLayout c = new LinearLayout(this); c.setOrientation(LinearLayout.VERTICAL); android.app.Dialog[] d = new android.app.Dialog[1];
+        java.util.function.Consumer<String> go = name -> { d[0].dismiss();
+            Set<String> mine = new LinkedHashSet<>(Media.prefs(this).getStringSet("myFolders", new HashSet<>())); mine.add(name); Media.prefs(this).edit().putStringSet("myFolders", mine).apply();
+            Toast.makeText(this, "Copiando a Pictures/" + name + "…", Toast.LENGTH_SHORT).show();
+            POOL.execute(() -> { int ok = 0; for (Media.Item it : l) if (Media.copyTo(this, it, "Pictures/" + name)) ok++; int k = ok;
+                runOnUiThread(() -> { Toast.makeText(this, k + " en Pictures/" + name, Toast.LENGTH_SHORT).show(); sent = new ArrayList<>(l); sentAway = true; originals(); }); }); };
+        c.addView(sheetRow("＋ Nueva carpeta…", null, false, () -> {
+            EditText e = new EditText(this); e.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES); e.setHint("Ej. Referentes");
+            FrameLayout f = new FrameLayout(this); f.setPadding(dp(20), dp(8), dp(20), 0); f.addView(e);
+            new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert).setTitle("Nombre de la carpeta").setView(f)
+                .setPositiveButton("Crear", (x, w) -> { String n = e.getText().toString().trim().replaceAll("[/\\\\:*?\"<>|]", ""); if (!n.isEmpty()) go.accept(n); }).setNegativeButton("Cancelar", null).show(); }));
+        List<String> mine = new ArrayList<>(new TreeSet<>(Media.prefs(this).getStringSet("myFolders", new HashSet<>())));
+        if (!mine.isEmpty()) c.addView(sheetHeader("Tus carpetas"));
+        for (String n : mine) c.addView(sheetRow("📂  " + n, null, false, () -> go.accept(n)));
+        d[0] = sheet("¿A qué carpeta?", c);
+    }
+    private void originals() {
+        if (sent == null || !sentAway) return; List<Media.Item> l = sent; sent = null;
+        new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert).setTitle("¿Y los originales?")
+            .setMessage("¿Qué hago con " + (l.size() == 1 ? "el original" : "los " + l.size() + " originales") + "?")
+            .setPositiveButton("Papelera (30 días)", (x, w) -> trash(l, () -> afterSend(l, true)))
+            .setNeutralButton("Carpeta «Enviados»", (x, w) -> POOL.execute(() -> { int ok = Media.moveTo(this, l, "Pictures/Enviados");
+                runOnUiThread(() -> { Toast.makeText(this, ok + " movidos a Pictures/Enviados", Toast.LENGTH_SHORT).show(); afterSend(l, true); }); }))
+            .setNegativeButton("Dejarlos", (x, w) -> afterSend(l, false)).show();
     }
 }

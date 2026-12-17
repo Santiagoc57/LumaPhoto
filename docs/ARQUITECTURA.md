@@ -17,16 +17,20 @@ Otros archivos en la carpeta privada:
 
 - `vec.bin`: vectores de EmbeddingGemma (256 dimensiones).
 - `faces.bin`: cajas y vectores de cara (192 dimensiones).
+- `pets.bin`: recortes de perros y gatos (MediaPipe) convertidos a vectores de EmbeddingGemma.
 - `dhash.txt`: hash perceptual para similares.
 - `doctext.json`: texto de los documentos.
 
 ## Trabajos
 
-`Jobs` tiene tres trabajos con cola, pausa y rehacer. Corren en `IndexService` (servicio en primer plano con wakelock):
+`Jobs` tiene cuatro trabajos con cola, pausa y rehacer. Corren en `IndexService` (servicio en primer plano con wakelock):
 
 1. **Analizar**: ML Kit, hashes, calidad y dHash en una sola lectura de la imagen.
 2. **Personas**: caras (ML Kit) a vectores (MobileFaceNet).
 3. **Entender**: vector de EmbeddingGemma de cada foto y de un fotograma de cada video.
+4. **Mascotas**: MediaPipe (EfficientDet-Lite0) busca perros y gatos; cada recorte pasa por EmbeddingGemma.
+
+Cuando la cola termina, `Auto` aplica las reglas (por ejemplo «Documentos importantes → carpeta Documentos») y calcula los hallazgos nuevos: ojos cerrados, cadenas, capturas que caducan, ráfagas, videos pesados, sugerencias para la bóveda y referentes de diseño.
 
 ## Búsqueda (`Find`)
 

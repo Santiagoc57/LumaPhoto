@@ -18,6 +18,14 @@ public class ToolsActivity extends Ui {
     }
     @Override protected void onResume() { super.onResume(); build(); }
     private void go(Class<?> c) { startActivity(new Intent(this, c)); }
+    /** WhatsApp · Cámara · Todo el teléfono. */
+    static void pickSource(Ui a, Runnable after) {
+        String[] o = {"WhatsApp · fotos y videos de los chats", "Cámara · fotos, capturas y descargas del teléfono", "Todo el teléfono · las dos"};
+        new android.app.AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert).setTitle("Qué revisar")
+            .setSingleChoiceItems(o, Media.source(a), (d, w) -> { Media.prefs(a).edit().putInt("source", w).apply(); new java.io.File(a.getFilesDir(), "found.json").delete(); d.dismiss();
+                if (w > 0) android.widget.Toast.makeText(a, "Las de la cámara ya están en Google Fotos: «Guardar» solo las marca como revisadas. Borrar aquí no borra la copia de Google Fotos.", android.widget.Toast.LENGTH_LONG).show();
+                Jobs.enqueueAll(a); after.run(); }).show();
+    }
     private void build() {
         col.removeAllViews();
         SharedPreferences p = Media.prefs(this);
@@ -26,13 +34,10 @@ public class ToolsActivity extends Ui {
 
         col.addView(caption("Organizar"));
         LinearLayout g1 = group(); col.addView(g1);
-        row(g1, "👤", 0xff2a7bff, "Personas", "Caras por persona", () -> go(PeopleActivity.class));
-        row(g1, "◐", 0xff32ade6, "Similares", "Queda la mejor", () -> go(SimilarActivity.class));
-        row(g1, "🗓", 0xff30b0c7, "Por mes", "Cápsula del tiempo", () -> go(MonthsActivity.class));
+        row(g1, "📱", 0xff30b0c7, "Qué revisar", Media.SOURCES[Media.source(this)], () -> pickSource(this, this::build));
         row(g1, "🔒", FG, "Bóveda", "Con tu huella", () -> go(VaultActivity.class));
         row(g1, "📁", 0xffaf52de, "Otros archivos", "Stickers, audios, docs", () -> go(OtherActivity.class));
 
-        row(g1, "🧠", 0xffaf52de, "Criterios de la IA", "Qué es basura", () -> go(CriteriaActivity.class));
 
         View anchor = new View(this); anchor.setTag("albums"); col.addView(anchor);
         albums(p);
@@ -42,6 +47,13 @@ public class ToolsActivity extends Ui {
         boolean old = p.getBoolean("oldest", false), daily = p.getBoolean("daily", true), comp = p.getBoolean("compress", true);
         row(g3, "↕", ACC, "Orden", old ? "Más viejas primero" : "Más nuevas primero", () -> { p.edit().putBoolean("oldest", !old).apply(); build(); });
         row(g3, "🎬", 0xffff375f, "Comprimir videos al guardar", comp ? "720p" : "Original", () -> { p.edit().putBoolean("compress", !comp).apply(); build(); });
+        boolean wk = p.getBoolean("weekly", true);
+        row(g3, "⚙", 0xff5b4cf0, "Reglas automáticas", Auto.rules(this).length() + (Auto.rules(this).length() == 1 ? " regla" : " reglas"), () -> Auto.edit(this));
+        row(g3, "🧹", 0xff10a36a, "Limpieza semanal sugerida", wk ? "Encendida" : "Apagada", () -> { p.edit().putBoolean("weekly", !wk).apply(); build(); });
+        row(g3, "🗓", 0xff10a36a, "Ver la limpieza de esta semana", null, () -> POOL.execute(() -> { Object[] w = Auto.week(this);
+            runOnUiThread(() -> { if (w == null) { Toast.makeText(this, "Nada para limpiar de esta semana ✓", Toast.LENGTH_SHORT).show(); return; }
+                @SuppressWarnings("unchecked") List<Media.Item> go = (List<Media.Item>) w[2]; long[] ids = new long[go.size()]; for (int i = 0; i < ids.length; i++) ids[i] = go.get(i).id;
+                startActivity(new Intent(this, AllActivity.class).putExtra("ids", ids).putExtra("title", "Limpieza de la semana").putExtra("selectAll", true)); }); }));
         row(g3, "🔔", 0xffff9f0a, "Aviso cada noche", daily ? "9:00 p. m." : "Apagado", () -> { p.edit().putBoolean("daily", !daily).apply(); Daily.schedule(this); build(); });
 
         col.addView(caption("Google Fotos"));

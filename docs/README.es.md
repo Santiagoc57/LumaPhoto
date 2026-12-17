@@ -1,0 +1,124 @@
+<div align="center">
+  <img src="banner.svg" alt="Luma Photo" width="880">
+  <p><sub><a href="../README.md">🇺🇸 English</a> · <strong>🇪🇸 Español</strong></sub></p>
+  <p>
+    <a href="https://github.com/Santiagoc57/LumaPhoto/actions"><img src="https://github.com/Santiagoc57/LumaPhoto/actions/workflows/build.yml/badge.svg" alt="Compilación"></a>
+    <img src="https://img.shields.io/badge/Android-11%2B-3ddc84?logo=android&logoColor=white" alt="Android 11+">
+    <img src="https://img.shields.io/badge/IA-en%20el%20tel%C3%A9fono-0f9d8a" alt="IA en el teléfono">
+    <img src="https://img.shields.io/badge/Java-sin%20Kotlin%20ni%20Compose-f89820?logo=openjdk&logoColor=white" alt="Java">
+    <a href="../LICENSE"><img src="https://img.shields.io/badge/licencia-MIT-green" alt="MIT"></a>
+  </p>
+  <p><strong>App Android que revisa las fotos, videos y archivos que WhatsApp deja en tu teléfono, guarda lo bueno y manda el resto a una papelera recuperable. Ninguna foto sale del teléfono.</strong></p>
+</div>
+
+WhatsApp llena el teléfono de memes, cadenas, fotos borrosas, capturas que caducaron la semana pasada y diez copias
+de la misma imagen. **Luma Photo** (dentro de la app se llama *Luma Filtro*) lo revisa todo con modelos de IA que
+corren en el propio teléfono, te dice qué vale la pena y te deja limpiar cientos de archivos con pocos toques. Lo
+bueno va a Google Fotos; el resto, a una papelera de 30 días que siempre puedes deshacer.
+
+> [!NOTE]
+> Paquete `com.lumacontrol.filtro` · Android 11+ (objetivo Android 14) · Java, con la interfaz hecha en código.
+
+## Funciones
+
+| Función | Descripción |
+| --- | --- |
+| **Revisar** | Una por una deslizando, o todas en cuadrícula (1 a 6 columnas) con orden (recientes, antiguas, aleatorio, pesadas, relevancia), filtros con su número y selección estilo Google Fotos (mantener y arrastrar). |
+| **Buscar con tus palabras** | Una sola caja: texto dentro de la foto (OCR), etiquetas, chat y nombre, más vectores de **EmbeddingGemma** para frases como *«el recibo del hotel»*. Entiende personas, mascotas, chats, videos y fechas (*«Michi en marzo»*) y muestra lo que entendió. Marca resultados como correctos o no y aprende. |
+| **Analizar** | Trabajos al estilo Immich (Analizar, Personas, Entender, Mascotas) con pausar, solo faltantes y rehacer. Corren en un servicio en segundo plano, no repiten lo hecho y se hacen a un lado mientras usas la app. |
+| **Lo que encontré** | Duplicados exactos (hash del archivo completo), memes y cadenas, capturas, documentos, fotos borrosas, oscuras y quemadas, **ojos cerrados**, **capturas que caducan** (códigos, boletas, envíos), **ráfagas** (se queda la mejor), **videos pesados**, **sugerencias para la bóveda** y **referentes de diseño**. |
+| **Reglas** | Automatizaciones simples como *«Documentos importantes → carpeta Documentos»* que corren al terminar el análisis. Los documentos importantes se protegen de los borrados en bloque. |
+| **Limpieza semanal** | Una notificación cada semana con lo que puede irse, lista para revisar. |
+| **Similares** | Casi iguales por hash perceptual (dHash) y por vectores de Gemma, con la mejor marcada. |
+| **Personas y mascotas** | Caras con ML Kit + **MobileFaceNet**: agrupar, nombrar, juntar («es la misma persona») y quitar («no es»). Perros y gatos se encuentran con **MediaPipe** y se reconocen por nombre. **Buscar más** muestra candidatos para confirmar sí / no / no sé. |
+| **Visor** | Desliza entre fotos; arriba papelera / guardar / bóveda / persona, abajo fondo de pantalla, abrir en la galería y enviar. |
+| **Enviar a donde sea** | Una sola lista: carpeta en el celular, WhatsApp, Google Fotos, Drive, OneDrive y cualquier otra app. Al volver pregunta qué hacer con los originales (papelera, carpeta «Enviados» o dejarlos). |
+| **Otros archivos** | Documentos con vista previa y búsqueda dentro (PDF con OCR, Word, Excel, PowerPoint, TXT), notas de voz con duración y ▶, stickers y GIF. |
+| **Álbumes por chat** | Quién mandó cada foto, por las notificaciones y, para las viejas, por los chats exportados de WhatsApp (exportación automática con un servicio de accesibilidad). |
+| **Comprimir videos** | Recodifica videos pesados con Media3 para liberar espacio. |
+| **Bóveda** | Carpeta cifrada que se abre con la huella. |
+
+## Cómo funciona
+
+```mermaid
+flowchart LR
+  wa["Archivos de WhatsApp<br/>fotos · videos · archivos"] --> jobs
+  subgraph jobs["Trabajos en segundo plano (IndexService)"]
+    a["Analizar<br/>etiquetas ML Kit · OCR · calidad · hashes"]
+    p["Personas<br/>caras ML Kit → MobileFaceNet"]
+    u["Entender<br/>vectores EmbeddingGemma"]
+    pe["Mascotas<br/>recortes MediaPipe → Gemma"]
+  end
+  jobs --> store[("Carpeta privada de la app<br/>ai.json · vec.bin · faces.bin · pets.bin")]
+  store --> auto["Auto<br/>hallazgos + reglas"]
+  store --> find["Find<br/>exacta + significado"]
+  auto --> ui["Revisar · Buscar · Personas"]
+  find --> ui
+  ui -->|guardar| gp["Google Fotos / carpeta / apps"]
+  ui -->|papelera| bin["Papelera de 30 días"]
+  ui -->|privado| vault["Bóveda con huella"]
+```
+
+### Modelos (todo en el teléfono)
+
+| Modelo | Uso | Tamaño |
+| --- | --- | --- |
+| ML Kit: face detection, text recognition, image labeling | caras, texto (OCR) y etiquetas | incluidos en Play Services / AAR |
+| EmbeddingGemma (texto + imagen), LiteRT-LM | buscar y agrupar por significado | se descarga dentro de la app la primera vez |
+| MobileFaceNet (TFLite) | reconocer a la misma persona | 5 MB, en `app/src/main/assets/models` |
+| EfficientDet-Lite0 (MediaPipe) | encontrar perros y gatos | 4,6 MB, en `app/src/main/assets/models` |
+
+## Compilar
+
+Necesitas JDK 21, el SDK de Android 34 y Gradle 8.7.
+
+```bash
+git clone https://github.com/Santiagoc57/LumaPhoto.git
+cd LumaPhoto
+gradle :app:assembleDebug
+```
+
+El APK queda en `app/build/outputs/apk/debug/app-debug.apk`.
+
+Cada push compila en **GitHub Actions** (`.github/workflows/build.yml`) y deja el APK como artefacto
+`LumaPhoto-APK`. Para firmar siempre con la misma clave, guarda en los secretos del repositorio `LUMA_KEYSTORE_B64`
+(el `.p12` en base64) y `LUMA_KEYSTORE_PASSWORD`. Sin ellos se firma con la clave de depuración. La clave **nunca**
+se guarda en el repositorio.
+
+## Estructura
+
+```text
+app/src/main/java/com/lumacontrol/filtro/
+  MainActivity        inicio (tarjeta principal, acceso rápido, lo que encontré, por mes)
+  AllActivity         Buscar: cuadrícula, filtros, búsqueda, selección, papelera
+  ReviewActivity      una por una
+  ViewerActivity      visor a pantalla completa con deslizar
+  MatchActivity       «Buscar más»: confirmar candidatos de una persona o mascota
+  AnalyzeActivity     trabajos y hallazgos
+  Jobs, IndexService  motor de trabajos en segundo plano
+  Ai                  ML Kit, calidad, hashes, clasificación
+  Meaning, Find       EmbeddingGemma y búsqueda mixta
+  Similar, Faces, Pets  casi iguales, personas y mascotas
+  Auto                hallazgos inteligentes, reglas y limpieza semanal
+  OtherActivity, DocText  documentos y audios
+  Media, Bin, Vault   acceso a archivos, papelera y bóveda
+```
+
+Más detalle en [ARQUITECTURA.md](ARQUITECTURA.md).
+
+## Permisos
+
+- **Acceso a todos los archivos:** leer la carpeta de WhatsApp.
+- **Notificaciones:** saber de qué chat viene cada foto.
+- **Accesibilidad** (opcional): exportar los chats de WhatsApp de forma automática.
+- **Huella:** abrir la bóveda.
+
+## Privacidad
+
+No hay servidores ni cuentas. Las fotos, los vectores, las caras y los nombres se guardan solo en la carpeta privada
+de la app. La única descarga es el modelo EmbeddingGemma. Este README no tiene capturas a propósito: la app muestra
+tus propias fotos.
+
+## Créditos
+
+Ver [THIRD_PARTY.md](../THIRD_PARTY.md). Licencia del código: [MIT](../LICENSE).
