@@ -80,10 +80,13 @@ public class ViewerActivity extends Ui {
         if (bottom != null) {
             bottom.removeAllViews();
             if (!video) act(bottom, R.drawable.ln_wallpaper, "Poner de fondo", () -> wallpaper(uri));
-            act(bottom, R.drawable.ln_open, "Abrir en la galería", () -> { Intent i = new Intent(Intent.ACTION_VIEW).setDataAndType(uri, video ? "video/*" : "image/*").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            act(bottom, R.drawable.ln_open, "Abrir en la galería", () -> { Intent i = new Intent(Intent.ACTION_VIEW).setDataAndType(shareable(uri), video ? "video/*" : "image/*").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 try { startActivity(i); } catch (Exception e) { Toast.makeText(this, "No hay app para abrirla", Toast.LENGTH_SHORT).show(); } });
             Media.Item it0 = cur();
-            act(bottom, R.drawable.ln_share, "Enviar", () -> { if (it0 != null) sendMenu(Collections.singletonList(it0)); else { Intent i = new Intent(Intent.ACTION_SEND).setType(video ? "video/*" : "image/*").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION); startActivity(Intent.createChooser(i, "Enviar")); } });
+            if (it0 != null && it0.binKey == null) act(bottom, R.drawable.ln_similar, "Buscar parecidas", () -> similarTo(Collections.singletonList(it0)));
+            String key0 = it0 == null && !secure ? getIntent().getStringExtra("key") : null; // opened from «Una por una»
+            if (key0 != null) act(bottom, R.drawable.ln_similar, "Buscar parecidas", () -> startActivity(new Intent(this, AllActivity.class).putExtra("like", key0)));
+            act(bottom, R.drawable.ln_share, "Enviar", () -> { if (it0 != null) sendMenu(Collections.singletonList(it0)); else { Intent i = new Intent(Intent.ACTION_SEND).setType(video ? "video/*" : "image/*").putExtra(Intent.EXTRA_STREAM, shareable(uri)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION); startActivity(Intent.createChooser(i, "Enviar")); } });
         }
     }
     @Override void afterSend(List<Media.Item> l, boolean gone) { if (gone) removeCur("Listo"); }
@@ -103,7 +106,7 @@ public class ViewerActivity extends Ui {
         Media.Item it = cur(); if (it == null) return;
         Vault.unlock(this, "Mover a la bóveda", () -> new Thread(() -> { boolean ok = Vault.add(this, it) != null;
             runOnUiThread(() -> { if (!ok) { Toast.makeText(this, "No se pudo cifrar", Toast.LENGTH_SHORT).show(); return; }
-                purge(Collections.singletonList(it), () -> { Media.markDone(this, Collections.singletonList(it), true); removeCur("Cifrada en la bóveda 🔒"); }); }); }).start());
+                purge(Collections.singletonList(it), () -> { Media.markDone(this, Collections.singletonList(it), true); removeCur("Cifrada en la bóveda 🔒"); vaultNote(); }); }); }).start());
     }
     // ---- bars, same style as the selection bar ----
     private LinearLayout pill() { LinearLayout p = new LinearLayout(this); p.setGravity(Gravity.CENTER_VERTICAL); p.setPadding(dp(8), dp(4), dp(8), dp(4)); p.setBackground(round(CARD, 99)); p.setElevation(dp(10)); return p; }
@@ -117,7 +120,7 @@ public class ViewerActivity extends Ui {
     /** Android's own «set as wallpaper» (crop, home / lock / both); falls back to «Usar como…». */
     private void wallpaper(Uri uri) {
         try { startActivity(android.app.WallpaperManager.getInstance(this).getCropAndSetWallpaperIntent(uri)); return; } catch (Exception ignored) {}
-        Intent i = new Intent(Intent.ACTION_ATTACH_DATA).setDataAndType(uri, "image/*").putExtra("mimeType", "image/*").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        Intent i = new Intent(Intent.ACTION_ATTACH_DATA).setDataAndType(shareable(uri), "image/*").putExtra("mimeType", "image/*").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         try { startActivity(Intent.createChooser(i, "Usar como fondo")); } catch (Exception e) { Toast.makeText(this, "No se pudo abrir el fondo de pantalla", Toast.LENGTH_SHORT).show(); }
     }
     /** Fit, then pinch to zoom, drag to pan (when zoomed), double tap to reset. */

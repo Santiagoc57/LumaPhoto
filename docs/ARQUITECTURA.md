@@ -30,7 +30,7 @@ Otros archivos en la carpeta privada:
 3. **Entender**: vector de EmbeddingGemma de cada foto y de un fotograma de cada video.
 4. **Mascotas**: MediaPipe (EfficientDet-Lite0) busca perros y gatos; cada recorte pasa por EmbeddingGemma.
 
-Cuando la cola termina, `Auto` aplica las reglas (por ejemplo «Documentos importantes → carpeta Documentos») y calcula los hallazgos nuevos: ojos cerrados, cadenas, capturas que caducan, ráfagas, videos pesados, sugerencias para la bóveda y referentes de diseño.
+Cuando la cola termina, `Auto` reúne lo que harían las reglas y pide tu visto bueno (se puede apagar), y calcula los hallazgos nuevos: ojos cerrados, cadenas, capturas que caducan, ráfagas, videos pesados, sugerencias para la bóveda y referentes de diseño.
 
 ## Búsqueda (`Find`)
 
@@ -44,3 +44,14 @@ Esa referencia evita traer resultados cuando no hay nada que buscar.
 ## Personas (`Faces`)
 
 Agrupamiento ávido por coseno ≥ 0.62. Los grupos con nombre van primero. «Son la misma persona» guarda el promedio de los grupos con un nombre. «No es X» excluye esas fotos de X.
+
+## Papelera (`Bin`)
+
+Los archivos se mueven a `/LumaFiltro/.papelera`. Primero se anotan en `index.json` (escrito aparte y cambiado de una vez) y luego se mueven. Si un archivo está en la carpeta pero no en la lista, vuelve a la lista con 30 días completos.
+
+## Copia de seguridad (`Backup`, `Box`, `Keys`)
+
+- `Box`: PBKDF2-HMAC-SHA256 (310.000 vueltas) y AES-256-GCM en trozos de 1 MB. Cada trozo lleva su número y si es el último, así que se nota si el archivo se cortó o se cambió.
+- Dentro va un zip: `manifest.json`, `prefs.json`, `ids.tsv` (número de cada foto → nombre y tamaño), `files/` y `vault/`.
+- `Keys`: en otro celular Android da otros números a las fotos; se buscan por nombre y tamaño y se reescribe todo. Los ejemplos de personas y mascotas se conservan aunque su foto ya no esté.
+- Al recuperar, primero se lee y comprueba el archivo entero y después se reemplaza. Si algo falla, vuelve lo anterior.

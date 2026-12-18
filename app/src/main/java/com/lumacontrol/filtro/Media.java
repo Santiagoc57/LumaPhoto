@@ -54,11 +54,11 @@ class Media {
             + " AND " + MediaStore.Files.FileColumns.RELATIVE_PATH + " NOT LIKE ? AND " + MediaStore.Files.FileColumns.RELATIVE_PATH + " NOT LIKE ?"
             + " AND (" + MediaStore.Files.FileColumns.MEDIA_TYPE + " IN (1,3) OR (" + MediaStore.Files.FileColumns.MEDIA_TYPE + " = 0 AND (" + MediaStore.Files.FileColumns.MIME_TYPE + " LIKE 'image/%' OR " + MediaStore.Files.FileColumns.MIME_TYPE + " LIKE 'video/%')))";
         String base = "Android/media/com.whatsapp/WhatsApp/Media/";
-        String[] args = {base + "WhatsApp Images/%", base + "WhatsApp Video/%", base + "WhatsApp Animated Gifs/%", "%/Sent/%", "%/Sent/%"}; // Private (chats hidden from the gallery) is included
+        String[] args = {base + "WhatsApp Images/%", base + "WhatsApp Video/%", base + "WhatsApp Animated Gifs/%", "%/.no-excluir/%", "%/.no-excluir/%"}; // Private (chats hidden from the gallery) and Sent (what you sent) are included
         int src = source(c);
         if (src == 1) { args = new String[]{"DCIM/%", "Pictures/Screenshots/%", "Download/%", "Pictures/WhatsApp guardadas/%", "Pictures/.thumbnails/%"}; }
         else if (src == 2) { sel = sel.replace(" OR " + MediaStore.Files.FileColumns.RELATIVE_PATH + " LIKE ?)", " OR " + MediaStore.Files.FileColumns.RELATIVE_PATH + " LIKE ? OR " + MediaStore.Files.FileColumns.RELATIVE_PATH + " LIKE ? OR " + MediaStore.Files.FileColumns.RELATIVE_PATH + " LIKE ? OR " + MediaStore.Files.FileColumns.RELATIVE_PATH + " LIKE ?)");
-            args = new String[]{base + "WhatsApp Images/%", base + "WhatsApp Video/%", base + "WhatsApp Animated Gifs/%", "DCIM/%", "Pictures/Screenshots/%", "Download/%", "%/Sent/%", "Pictures/WhatsApp guardadas/%"}; }
+            args = new String[]{base + "WhatsApp Images/%", base + "WhatsApp Video/%", base + "WhatsApp Animated Gifs/%", "DCIM/%", "Pictures/Screenshots/%", "Download/%", "%/.no-excluir/%", "Pictures/WhatsApp guardadas/%"}; }
         String[] cols = {MediaStore.Files.FileColumns._ID, MediaStore.Files.FileColumns.MEDIA_TYPE, MediaStore.Files.FileColumns.SIZE,
             MediaStore.Files.FileColumns.DATE_ADDED, MediaStore.Files.FileColumns.DISPLAY_NAME, MediaStore.Files.FileColumns.RELATIVE_PATH, MediaStore.Files.FileColumns.MIME_TYPE};
         try (Cursor k = c.getContentResolver().query(files, cols, sel, args, MediaStore.Files.FileColumns.DATE_ADDED + (oldestFirst ? " ASC" : " DESC"))) {
@@ -147,7 +147,7 @@ class Media {
         if (dst == null) return false;
         File small = it.video && prefs(c).getBoolean("compress", true) && it.size > 8_000_000 ? Compress.to720(c, it.uri) : null;
         try (InputStream in = small != null ? new FileInputStream(small) : cr.openInputStream(it.uri); OutputStream out = cr.openOutputStream(dst)) {
-            byte[] b = new byte[64 * 1024]; int n; while ((n = in.read(b)) > 0) out.write(b, 0, n);
+            copyWhole(in, out, small != null ? small.length() : new File(Environment.getExternalStorageDirectory(), it.path + it.name).length());
         } catch (Exception e) { cr.delete(dst, null, null); return false; }
         finally { if (small != null) small.delete(); }
         v.clear(); v.put(MediaStore.MediaColumns.IS_PENDING, 0); cr.update(dst, v, null, null);
@@ -155,6 +155,10 @@ class Media {
         synchronized (MOVED) { MOVED.add(it.key()); }
         Learn.record(c, it, Ai.KEEP);
         return true;
+    }
+    /** Copies and makes sure it is all there (full = 0: size unknown). */
+    static void copyWhole(InputStream in, OutputStream out, long full) throws IOException {
+        byte[] b = new byte[64 * 1024]; int n; long sum = 0; while ((n = in.read(b)) > 0) { out.write(b, 0, n); sum += n; } if (sum == 0 || (full > 0 && sum != full)) throw new IOException("incomplete copy");
     }
     static Bitmap thumb(Context c, Item it, int px) {
         try {

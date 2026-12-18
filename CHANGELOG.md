@@ -1,5 +1,19 @@
 # Cambios
 
+## 1.1 · 2026-12-18
+- Copia de seguridad cifrada con contraseña (AES-256-GCM), con la bóveda si quieres. Se recupera también en otro celular.
+- Aviso cuando algo de la bóveda no tiene copia, y confirmación antes de borrarlo.
+- Limpieza rápida por montones, con los que se parecen a lo que ya borraste primero.
+- Buscar parecidas desde una o varias fotos, y «Elegir hasta aquí».
+- Las reglas preguntan antes de mover algo y dejan un historial. Un original solo sale de WhatsApp si su copia está completa.
+- Búsquedas sugeridas con cantidad; excluir con «gatos sin carro»; filtros con «Solo» y «Sin».
+- Otros archivos con búsqueda, filtros por tipo, vistas, papelera y copias exactas.
+- Similares con parecido y tiempo ajustables, y «Hasta aquí».
+- También revisa lo que enviaste por WhatsApp.
+- Corregido: si la app se cerraba mientras movía archivos a la papelera, podían quedar ocultos en ella. Ahora vuelven a aparecer.
+- Corregido: enviar fotos de chats ocultos cerraba la app.
+- Pruebas automáticas de papelera, reglas, copias y copia de seguridad.
+
 ## 2026-12-17
 - Buscar y Todas son una sola vista («Buscar»), que entiende personas, mascotas, chats, videos y fechas y aprende de «sí era / no era».
 - Mascotas dentro de Personas: MediaPipe recorta perros y gatos y Gemma los reconoce por nombre.

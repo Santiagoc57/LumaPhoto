@@ -14,7 +14,7 @@
 WhatsApp llena el teléfono de memes, cadenas, fotos borrosas, capturas que caducaron la semana pasada y diez copias
 de la misma imagen. **Luma Photo** (dentro de la app se llama *Luma Filtro*) lo revisa todo con modelos de IA que
 corren en el propio teléfono, te dice qué vale la pena y te deja limpiar cientos de archivos con pocos toques. Lo
-bueno va a Google Fotos; el resto, a una papelera de 30 días que siempre puedes deshacer.
+bueno se copia a una carpeta de la galería que Google Fotos puede respaldar; el resto va a una papelera de 30 días que siempre puedes deshacer.
 
 > [!NOTE]
 > Paquete `com.lumacontrol.filtro` · Android 11+ (objetivo Android 14) · Java, con la interfaz hecha en código.
@@ -24,19 +24,23 @@ bueno va a Google Fotos; el resto, a una papelera de 30 días que siempre puedes
 | Función | Descripción |
 | --- | --- |
 | **Revisar** | Una por una deslizando, o todas en cuadrícula (1 a 6 columnas) con orden (recientes, antiguas, aleatorio, pesadas, relevancia), filtros con su número y selección estilo Google Fotos (mantener y arrastrar). |
-| **Buscar con tus palabras** | Una sola caja: texto dentro de la foto (OCR), etiquetas, chat y nombre, más vectores de **EmbeddingGemma** para frases como *«el recibo del hotel»*. Entiende personas, mascotas, chats, videos y fechas (*«Michi en marzo»*) y muestra lo que entendió. Marca resultados como correctos o no y aprende. |
+| **Buscar con tus palabras** | Una sola caja: texto dentro de la foto (OCR), etiquetas, chat y nombre, más vectores de **EmbeddingGemma** para frases como *«el recibo del hotel»*. Entiende personas, mascotas, chats, videos, fechas (*«Michi en marzo»*) y exclusiones (*«gatos sin carro»*), y muestra lo que entendió. También sugiere búsquedas con cuántas fotos trae cada una. Marca resultados como correctos o no y aprende. |
 | **Analizar** | Trabajos al estilo Immich (Analizar, Personas, Entender, Mascotas) con pausar, solo faltantes y rehacer. Corren en un servicio en segundo plano, no repiten lo hecho y se hacen a un lado mientras usas la app. |
 | **Lo que encontré** | Duplicados exactos (hash del archivo completo), memes y cadenas, capturas, documentos, fotos borrosas, oscuras y quemadas, **ojos cerrados**, **capturas que caducan** (códigos, boletas, envíos), **ráfagas** (se queda la mejor), **videos pesados**, **sugerencias para la bóveda** y **referentes de diseño**. |
-| **Reglas** | Automatizaciones simples como *«Documentos importantes → carpeta Documentos»* que corren al terminar el análisis. Los documentos importantes se protegen de los borrados en bloque. |
+| **Reglas** | Automatizaciones simples como *«Michi → guardar copia»*. Al terminar el análisis **pregunta antes**: cuántas fotos son, cuáles marcaste tú y cuáles reconoció. Un original solo sale de WhatsApp cuando su copia está completa, y queda un historial de lo hecho. |
 | **Limpieza semanal** | Una notificación cada semana con lo que puede irse, lista para revisar. |
-| **Similares** | Casi iguales por hash perceptual (dHash) y por vectores de Gemma, con la mejor marcada. |
+| **Similares** | Casi iguales por hash perceptual (dHash) y por vectores de Gemma, con la mejor marcada, parecido y tiempo ajustables, y «Hasta aquí» para borrar lo que ya viste. |
 | **Personas y mascotas** | Caras con ML Kit + **MobileFaceNet**: agrupar, nombrar, juntar («es la misma persona») y quitar («no es»). Perros y gatos se encuentran con **MediaPipe** y se reconocen por nombre. **Buscar más** muestra candidatos para confirmar sí / no / no sé. |
 | **Visor** | Desliza entre fotos; arriba papelera / guardar / bóveda / persona, abajo fondo de pantalla, abrir en la galería y enviar. |
 | **Enviar a donde sea** | Una sola lista: carpeta en el celular, WhatsApp, Google Fotos, Drive, OneDrive y cualquier otra app. Al volver pregunta qué hacer con los originales (papelera, carpeta «Enviados» o dejarlos). |
-| **Otros archivos** | Documentos con vista previa y búsqueda dentro (PDF con OCR, Word, Excel, PowerPoint, TXT), notas de voz con duración y ▶, stickers y GIF. |
+| **Otros archivos** | Documentos con vista previa y búsqueda dentro (PDF con OCR, Word, Excel, PowerPoint, TXT), filtros por tipo (PDF, Word, zip, psd, ai…), copias exactas entre carpetas, notas de voz, stickers y GIF. |
 | **Álbumes por chat** | Quién mandó cada foto, por las notificaciones y, para las viejas, por los chats exportados de WhatsApp (exportación automática con un servicio de accesibilidad). |
 | **Comprimir videos** | Recodifica videos pesados con Media3 para liberar espacio. |
-| **Bóveda** | Carpeta cifrada que se abre con la huella. |
+| **Bóveda** | Carpeta cifrada que se abre con la huella, con aviso cuando algo en ella no tiene copia de seguridad. |
+
+| **Limpieza rápida** | Montones ya armados (copias exactas, sobras de ráfagas, capturas caducadas, temas parecidos). Primero salen los que se parecen a lo que ya borraste. Una decisión por montón: borrar, guardar, ver o saltar. Los montones por tema dejan fuera a tus personas, tus mascotas y los documentos importantes. |
+| **Buscar parecidas** | Elige una o varias fotos y salen las más cercanas, de más a menos, con precisión ajustable y «Elegir hasta aquí». |
+| **Copia de seguridad cifrada** | Nombres, mascotas, reglas, lo aprendido, el análisis y, si quieres, la bóveda, en un archivo con contraseña. En otro celular reconoce tus fotos por nombre y tamaño. |
 
 ## Cómo funciona
 
@@ -54,7 +58,7 @@ flowchart LR
   store --> find["Find<br/>exacta + significado"]
   auto --> ui["Revisar · Buscar · Personas"]
   find --> ui
-  ui -->|guardar| gp["Google Fotos / carpeta / apps"]
+  ui -->|guardar| gp["Carpeta de la galería / apps"]
   ui -->|papelera| bin["Papelera de 30 días"]
   ui -->|privado| vault["Bóveda con huella"]
 ```
@@ -75,6 +79,7 @@ Necesitas JDK 21, el SDK de Android 34 y Gradle 8.7.
 ```bash
 git clone https://github.com/Santiagoc57/LumaPhoto.git
 cd LumaPhoto
+gradle :app:testDebugUnitTest   # papelera, reglas, copias y copia de seguridad
 gradle :app:assembleDebug
 ```
 
@@ -93,6 +98,7 @@ app/src/main/java/com/lumacontrol/filtro/
   AllActivity         Buscar: cuadrícula, filtros, búsqueda, selección, papelera
   ReviewActivity      una por una
   ViewerActivity      visor a pantalla completa con deslizar
+  QuickActivity       Limpieza rápida: montones ya armados
   MatchActivity       «Buscar más»: confirmar candidatos de una persona o mascota
   AnalyzeActivity     trabajos y hallazgos
   Jobs, IndexService  motor de trabajos en segundo plano
@@ -102,6 +108,7 @@ app/src/main/java/com/lumacontrol/filtro/
   Auto                hallazgos inteligentes, reglas y limpieza semanal
   OtherActivity, DocText  documentos y audios
   Media, Bin, Vault   acceso a archivos, papelera y bóveda
+  Backup, Box, Keys   copia de seguridad, formato del archivo, reconocer las fotos en otro celular
 ```
 
 Más detalle en [ARQUITECTURA.md](ARQUITECTURA.md).
@@ -112,6 +119,14 @@ Más detalle en [ARQUITECTURA.md](ARQUITECTURA.md).
 - **Notificaciones:** saber de qué chat viene cada foto.
 - **Accesibilidad** (opcional): exportar los chats de WhatsApp de forma automática.
 - **Huella:** abrir la bóveda.
+
+## Antes de confiarle tus fotos
+
+- **Google Fotos no sube nada por sí solo.** La app copia en `Pictures/WhatsApp guardadas`; activa esa carpeta en Google Fotos ›
+  Ajustes › Copia de seguridad › Carpetas del dispositivo.
+- **La bóveda vive solo en este celular.** Si desinstalas la app, borras sus datos o quitas el bloqueo de pantalla, se pierde. Haz
+  una copia que la incluya y guárdala en otro lado.
+- **La contraseña de la copia no se puede recuperar**, y las fotos fuera de la bóveda no van en la copia.
 
 ## Privacidad
 
