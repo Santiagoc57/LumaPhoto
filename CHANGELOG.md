@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.1.1 · 2026-12-20
+- Corregido: el aviso «entendiendo fotos» se quedaba pegado al 100 % después de leer las fotos nuevas mientras el celular cargaba. Ahora se quita solo.
+
 ## 1.1 · 2026-12-18
 - Copia de seguridad cifrada con contraseña (AES-256-GCM), con la bóveda si quieres. Se recupera también en otro celular.
 - Aviso cuando algo de la bóveda no tiene copia, y confirmación antes de borrarlo.
