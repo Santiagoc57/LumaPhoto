@@ -9,7 +9,7 @@ Review WhatsApp media with on-device models.
 <img src="docs/assets/social-preview.png" width="480" alt="Luma Photo · Android · Local analysis">
 
 WhatsApp fills a phone with memes, chain messages, blurry shots, screenshots that expired last week and ten copies of
-the same picture. **Luma Photo** (called *Luma Filtro* inside the app) looks at all of it with AI models that run on
+the same picture. **Luma Photo** (called *Luma Clean* inside the app) looks at all of it with AI models that run on
 the phone itself, tells you what is worth keeping, and lets you clean up hundreds of files in a few taps. The good ones
 are copied to a gallery folder that Google Photos can back up; the rest go to a trash folder with a 30-day recovery window.
 

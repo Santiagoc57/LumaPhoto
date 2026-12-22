@@ -1,5 +1,13 @@
 # Cambios
 
+## 2.0 · 2026-12-22
+- La app ahora se llama Luma Clean. Es la misma: datos y papelera siguen igual.
+- Otros archivos (documentos, audios, notas de voz, stickers, GIFs y descargas) está en la pantalla principal.
+- En «Una por una» los videos se reproducen dentro de la tarjeta.
+- Las listas conservan su posición y «Una por una» retoma donde la dejaste.
+- La papelera marca con «✓ Copia» las fotos que siguen en «WhatsApp guardadas» y pregunta antes de borrar para siempre.
+- Filtros nuevos: «Ver solo» o «Esconder», con una frase que dice qué se está viendo.
+
 ## 1.5 · 2026-12-22
 - Los archivos también se revisan uno por uno: ← a la papelera, → conservar, ↑ después. Recuerda lo que conservaste.
 

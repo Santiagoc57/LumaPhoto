@@ -9,7 +9,7 @@ import java.io.*;
 import java.util.*;
 
 /**
- * Luma Filtro's own trash: files are moved (instant, same storage) to /LumaFiltro/.papelera (hidden from galleries)
+ * Luma Clean's own trash: files are moved (instant, same storage) to /LumaFiltro/.papelera (hidden from galleries)
  * and kept 30 days, so WhatsApp can't wipe them and they can be restored to the exact same place.
  */
 class Bin {
@@ -59,14 +59,14 @@ class Bin {
     /** Name it had before the trash (keys are time_id_name). */
     static String original(String key) { return key.replaceFirst("^\\d+_-?\\d+_", ""); }
     static synchronized List<Media.Item> list() {
-        JSONObject idx = read(); List<Media.Item> out = new ArrayList<>(); boolean dirty = adopt(idx);
+        JSONObject idx = read(); List<Media.Item> out = new ArrayList<>(); File home = dir(); String[] fs = home.list(); Set<String> here = fs == null ? null : new HashSet<>(Arrays.asList(fs)); boolean dirty = adopt(idx, fs); // the folder read once: asking file by file took seconds with thousands
         for (Iterator<String> k = idx.keys(); k.hasNext(); ) {
-            String key = k.next(); JSONObject o = idx.optJSONObject(key); File f = new File(dir(), key);
-            if (o == null || !f.exists()) { k.remove(); dirty = true; continue; }
+            String key = k.next(); JSONObject o = idx.optJSONObject(key); File f = new File(home, key); // not dir(): it touches the disk twice each time
+            if (o == null || (here == null || !here.contains(key)) && !f.exists()) { k.remove(); dirty = true; continue; }
             long exp = o.optLong("t") + KEEP;
             if (exp < System.currentTimeMillis()) { f.delete(); k.remove(); dirty = true; continue; }
             Media.Item it = new Media.Item(); it.id = o.optLong("id", key.hashCode()); it.name = key; it.path = ""; it.uri = Uri.fromFile(f);
-            it.video = o.optBoolean("video"); it.date = o.optLong("date"); it.size = o.optLong("size"); it.expires = exp; it.chat = o.optString("chat", null); it.binKey = key;
+            it.video = o.optBoolean("video"); it.date = o.optLong("date"); it.size = o.optLong("size"); it.expires = exp; it.chat = o.optString("chat", null); it.binKey = key; it.taken = Media.taken(original(key), it.date); // the photo's own day, for «Fecha»
             out.add(it);
         }
         if (dirty) write(idx);
@@ -75,8 +75,8 @@ class Bin {
     }
     private static final java.util.regex.Pattern KEY = java.util.regex.Pattern.compile("^\\d+_(-?\\d+)_(.+)$");
     /** Files in the trash folder that the list forgot (the app was closed while moving them): back on the list, 30 full days from now. */
-    private static boolean adopt(JSONObject idx) {
-        String[] fs = dir().list(); if (fs == null) return false; boolean any = false; String wa = Environment.getExternalStorageDirectory() + "/Android/media/com.whatsapp/WhatsApp/Media/";
+    private static boolean adopt(JSONObject idx, String[] fs) {
+        if (fs == null) return false; boolean any = false; String wa = Environment.getExternalStorageDirectory() + "/Android/media/com.whatsapp/WhatsApp/Media/";
         for (String n : fs) { if (idx.has(n)) continue; java.util.regex.Matcher m = KEY.matcher(n); if (!m.matches()) continue; File f = new File(dir(), n); String was = m.group(2), ty = FilesActivity.type(was);
             boolean video = ty.equals("Videos"), fromWa = was.matches("(IMG|VID)-\\d{8}-WA.*");
             String to = fromWa ? wa + (video ? "WhatsApp Video/" : "WhatsApp Images/") : Environment.getExternalStorageDirectory() + (ty.equals("Imágenes") || video ? "/Pictures/Restauradas/" : "/Download/Restaurados/");

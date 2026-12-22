@@ -9,7 +9,7 @@ Revisa fotos y videos de WhatsApp con modelos locales.
 <img src="assets/social-preview.png" width="480" alt="Luma Photo · Android · Local analysis">
 
 WhatsApp llena el teléfono de memes, cadenas, fotos borrosas, capturas que caducaron la semana pasada y diez copias
-de la misma imagen. **Luma Photo** (dentro de la app se llama *Luma Filtro*) lo revisa todo con modelos de IA que
+de la misma imagen. **Luma Photo** (dentro de la app se llama *Luma Clean*) lo revisa todo con modelos de IA que
 corren en el propio teléfono, te dice qué vale la pena y te deja limpiar cientos de archivos con pocos toques. Lo
 bueno se copia a una carpeta de la galería que Google Fotos puede respaldar; el resto va a una papelera con 30 días de recuperación.
 
