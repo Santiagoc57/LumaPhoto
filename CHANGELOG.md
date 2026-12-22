@@ -1,5 +1,10 @@
 # Cambios
 
+## 1.2.1 · 2026-12-21
+- Al abrir ya no carga el modelo de IA: usa unos 500 MB menos de memoria. Se carga al buscar o analizar y se descarga solo un minuto después.
+- La app pesa la mitad: solo trae las piezas para teléfonos de 64 bits (arm64).
+- En «Una por una», la foto siguiente espera detrás de la tarjeta.
+
 ## 1.2 · 2026-12-21
 - Bienvenida animada la primera vez, pantalla de Ayuda con privacidad e invitar a alguien, y «Borrar todo».
 - La accesibilidad queda encendida solo mientras exporta los chats de WhatsApp.

@@ -14,7 +14,7 @@ corren en el propio teléfono, te dice qué vale la pena y te deja limpiar cient
 bueno se copia a una carpeta de la galería que Google Fotos puede respaldar; el resto va a una papelera con 30 días de recuperación.
 
 > [!NOTE]
-> Paquete `com.lumacontrol.filtro` · Android 11+ (objetivo Android 14) · Java, con la interfaz hecha en código.
+> Paquete `com.lumacontrol.filtro` · Android 11+ de 64 bits (arm64) · objetivo Android 14 · Java, con la interfaz hecha en código.
 
 ## Funciones
 

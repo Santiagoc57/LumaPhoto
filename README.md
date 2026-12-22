@@ -14,7 +14,7 @@ the phone itself, tells you what is worth keeping, and lets you clean up hundred
 are copied to a gallery folder that Google Photos can back up; the rest go to a trash folder with a 30-day recovery window.
 
 > [!NOTE]
-> Package `com.lumacontrol.filtro` · Android 11+ (targets Android 14) · plain Java with the UI built in code.
+> Package `com.lumacontrol.filtro` · Android 11+, 64-bit (arm64) · targets Android 14 · plain Java with the UI built in code.
 > The interface is in Spanish.
 
 ## Features
