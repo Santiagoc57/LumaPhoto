@@ -1,20 +1,17 @@
-<div align="center">
-  <img src="banner.svg" alt="Luma Photo" width="880">
-  <p><sub><a href="../README.md">🇺🇸 English</a> · <strong>🇪🇸 Español</strong></sub></p>
-  <p>
-    <a href="https://github.com/Santiagoc57/LumaPhoto/actions"><img src="https://github.com/Santiagoc57/LumaPhoto/actions/workflows/build.yml/badge.svg" alt="Compilación"></a>
-    <img src="https://img.shields.io/badge/Android-11%2B-3ddc84?logo=android&logoColor=white" alt="Android 11+">
-    <img src="https://img.shields.io/badge/IA-en%20el%20tel%C3%A9fono-0f9d8a" alt="IA en el teléfono">
-    <img src="https://img.shields.io/badge/Java-sin%20Kotlin%20ni%20Compose-f89820?logo=openjdk&logoColor=white" alt="Java">
-    <a href="../LICENSE"><img src="https://img.shields.io/badge/licencia-MIT-green" alt="MIT"></a>
-  </p>
-  <p><strong>App Android que revisa las fotos, videos y archivos que WhatsApp deja en tu teléfono, guarda lo bueno y manda el resto a una papelera recuperable. Ninguna foto sale del teléfono.</strong></p>
-</div>
+# Luma Photo
+
+Revisa fotos y videos de WhatsApp con modelos locales.
+
+**[Cómo empezar](#compilar)** · [English](../README.md) · [Contacto](https://github.com/Santiagoc57/LumaPhoto/issues/new?title=Contacto%20%7C%20Luma%20Photo) · [![CI](https://github.com/Santiagoc57/LumaPhoto/actions/workflows/build.yml/badge.svg)](https://github.com/Santiagoc57/LumaPhoto/actions/workflows/build.yml)
+
+**Primera prueba.** En Android 11 o posterior, prueba con dos copias de una imagen de prueba en los archivos de WhatsApp. Revisa el grupo de duplicados antes de mover algo a la papelera.
+
+<img src="assets/social-preview.png" width="480" alt="Luma Photo · Android · Local analysis">
 
 WhatsApp llena el teléfono de memes, cadenas, fotos borrosas, capturas que caducaron la semana pasada y diez copias
 de la misma imagen. **Luma Photo** (dentro de la app se llama *Luma Filtro*) lo revisa todo con modelos de IA que
 corren en el propio teléfono, te dice qué vale la pena y te deja limpiar cientos de archivos con pocos toques. Lo
-bueno se copia a una carpeta de la galería que Google Fotos puede respaldar; el resto va a una papelera de 30 días que siempre puedes deshacer.
+bueno se copia a una carpeta de la galería que Google Fotos puede respaldar; el resto va a una papelera con 30 días de recuperación.
 
 > [!NOTE]
 > Paquete `com.lumacontrol.filtro` · Android 11+ (objetivo Android 14) · Java, con la interfaz hecha en código.
@@ -137,3 +134,11 @@ tus propias fotos.
 ## Créditos
 
 Ver [THIRD_PARTY.md](../THIRD_PARTY.md). Licencia del código: [MIT](../LICENSE).
+
+## Contacto y colaboración
+
+¿Te interesa Luma Photo o quieres colaborar? [No dudes en contactarme por GitHub](https://github.com/Santiagoc57/LumaPhoto/issues/new?title=Contacto%20%7C%20Luma%20Photo).
+
+[Reporta un error](https://github.com/Santiagoc57/LumaPhoto/issues/new?template=bug.md) o [propón una mejora](https://github.com/Santiagoc57/LumaPhoto/issues/new?template=feature.md). Para empezar, prueba la guía y envía una corrección con el paso que te generó dudas.
+
+Los reportes son públicos. Omite datos personales y credenciales. Si te resultó útil, puedes dejar una estrella o [ver mis otros proyectos](https://github.com/Santiagoc57?tab=repositories).

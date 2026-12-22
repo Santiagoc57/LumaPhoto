@@ -1,20 +1,17 @@
-<div align="center">
-  <img src="docs/banner.svg" alt="Luma Photo" width="880">
-  <p><sub><strong>🇺🇸 English</strong> · <a href="docs/README.es.md">🇪🇸 Español</a></sub></p>
-  <p>
-    <a href="https://github.com/Santiagoc57/LumaPhoto/actions"><img src="https://github.com/Santiagoc57/LumaPhoto/actions/workflows/build.yml/badge.svg" alt="Build"></a>
-    <img src="https://img.shields.io/badge/Android-11%2B-3ddc84?logo=android&logoColor=white" alt="Android 11+">
-    <img src="https://img.shields.io/badge/AI-on%20device-0f9d8a" alt="On-device AI">
-    <img src="https://img.shields.io/badge/Java-no%20Kotlin%2C%20no%20Compose-f89820?logo=openjdk&logoColor=white" alt="Java">
-    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT"></a>
-  </p>
-  <p><strong>An Android app that reviews the photos, videos and files WhatsApp leaves on your phone, keeps the good ones and sends the rest to a recoverable trash. No photo ever leaves the phone.</strong></p>
-</div>
+# Luma Photo
+
+Review WhatsApp media with on-device models.
+
+**[Get started](#build)** · [Español](docs/README.es.md) · [Contact](https://github.com/Santiagoc57/LumaPhoto/issues/new?title=Contact%20%7C%20Luma%20Photo) · [![CI](https://github.com/Santiagoc57/LumaPhoto/actions/workflows/build.yml/badge.svg)](https://github.com/Santiagoc57/LumaPhoto/actions/workflows/build.yml)
+
+**Try it.** On Android 11 or later, start with two disposable copies of the same image in WhatsApp media. Inspect the duplicate group before moving anything to the trash.
+
+<img src="docs/assets/social-preview.png" width="480" alt="Luma Photo · Android · Local analysis">
 
 WhatsApp fills a phone with memes, chain messages, blurry shots, screenshots that expired last week and ten copies of
 the same picture. **Luma Photo** (called *Luma Filtro* inside the app) looks at all of it with AI models that run on
 the phone itself, tells you what is worth keeping, and lets you clean up hundreds of files in a few taps. The good ones
-are copied to a gallery folder that Google Photos can back up; the rest go to a 30-day trash you can always undo.
+are copied to a gallery folder that Google Photos can back up; the rest go to a trash folder with a 30-day recovery window.
 
 > [!NOTE]
 > Package `com.lumacontrol.filtro` · Android 11+ (targets Android 14) · plain Java with the UI built in code.
@@ -138,3 +135,11 @@ photos.
 ## Credits
 
 See [THIRD_PARTY.md](THIRD_PARTY.md). Code license: [MIT](LICENSE).
+
+## Contact and contributions
+
+Interested in Luma Photo or a collaboration? [Feel free to contact me on GitHub](https://github.com/Santiagoc57/LumaPhoto/issues/new?title=Contact%20%7C%20Luma%20Photo).
+
+[Report a bug](https://github.com/Santiagoc57/LumaPhoto/issues/new?template=bug.md) or [suggest a feature](https://github.com/Santiagoc57/LumaPhoto/issues/new?template=feature.md). For a first contribution, try the setup guide and send a correction for any step that was unclear.
+
+Issues are public. Leave out personal data and credentials. If this helped, consider a star or [explore my other projects](https://github.com/Santiagoc57?tab=repositories).
