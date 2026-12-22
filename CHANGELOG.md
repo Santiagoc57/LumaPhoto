@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.5 · 2026-12-22
+- Los archivos también se revisan uno por uno: ← a la papelera, → conservar, ↑ después. Recuerda lo que conservaste.
+
 ## 1.4 · 2026-12-22
 - Al deslizar, la foto se inclina y muestra ✓ o ✕ antes de soltarla.
 - Una esfera gira mientras analiza.
