@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.2 · 2026-12-21
+- Bienvenida animada la primera vez, pantalla de Ayuda con privacidad e invitar a alguien, y «Borrar todo».
+- La accesibilidad queda encendida solo mientras exporta los chats de WhatsApp.
+
 ## 1.1.1 · 2026-12-20
 - Corregido: el aviso «entendiendo fotos» se quedaba pegado al 100 % después de leer las fotos nuevas mientras el celular cargaba. Ahora se quita solo.
 

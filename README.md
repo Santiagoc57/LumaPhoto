@@ -35,10 +35,10 @@ are copied to a gallery folder that Google Photos can back up; the rest go to a 
 | **Albums by chat** | Who sent each photo, from notifications and, for older ones, from WhatsApp's exported chats (automatic export through an accessibility service). |
 | **Compress videos** | Re-encode heavy videos with Media3 to save space. |
 | **Vault** | An encrypted folder unlocked with your fingerprint, with a warning when something in it has no backup. |
-
 | **Quick clean** | Ready-made piles (exact copies, burst leftovers, expired screenshots, similar themes). The piles that look like what you already deleted come first. One decision per pile: trash, keep, look or skip. Your people, your pets and important documents stay out of the theme piles. |
 | **Find similar** | Pick one or several photos and get the closest ones, best match first, with adjustable precision and "select up to here". |
 | **Encrypted backup** | Names, pets, rules, what it learned, the analysis and, if you want, the vault, in one file locked with your password. On another phone it finds your photos again by name and size. |
+| **Welcome and help** | An animated first-run tour, how to use the app, what happens to your data, a way to share the app, and a button to erase everything. |
 
 ## How it works
 
@@ -107,6 +107,7 @@ app/src/main/java/com/lumacontrol/filtro/
   OtherActivity, DocText  documents and audio
   Media, Bin, Vault   file access, trash and vault
   Backup, Box, Keys   encrypted backup, file format, matching photos on another phone
+  WelcomeActivity, HelpActivity  welcome, help and sharing
 ```
 
 More detail (in Spanish) in [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
@@ -115,7 +116,7 @@ More detail (in Spanish) in [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
 
 - **All files access:** read the WhatsApp folder.
 - **Notifications:** know which chat each photo came from.
-- **Accessibility** (optional): export WhatsApp chats automatically.
+- **Accessibility** (optional): export WhatsApp chats automatically. It turns itself off when the export ends.
 - **Fingerprint:** open the vault.
 
 ## Before you rely on it

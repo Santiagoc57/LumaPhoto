@@ -34,10 +34,10 @@ bueno se copia a una carpeta de la galería que Google Fotos puede respaldar; el
 | **Álbumes por chat** | Quién mandó cada foto, por las notificaciones y, para las viejas, por los chats exportados de WhatsApp (exportación automática con un servicio de accesibilidad). |
 | **Comprimir videos** | Recodifica videos pesados con Media3 para liberar espacio. |
 | **Bóveda** | Carpeta cifrada que se abre con la huella, con aviso cuando algo en ella no tiene copia de seguridad. |
-
 | **Limpieza rápida** | Montones ya armados (copias exactas, sobras de ráfagas, capturas caducadas, temas parecidos). Primero salen los que se parecen a lo que ya borraste. Una decisión por montón: borrar, guardar, ver o saltar. Los montones por tema dejan fuera a tus personas, tus mascotas y los documentos importantes. |
 | **Buscar parecidas** | Elige una o varias fotos y salen las más cercanas, de más a menos, con precisión ajustable y «Elegir hasta aquí». |
 | **Copia de seguridad cifrada** | Nombres, mascotas, reglas, lo aprendido, el análisis y, si quieres, la bóveda, en un archivo con contraseña. En otro celular reconoce tus fotos por nombre y tamaño. |
+| **Bienvenida y ayuda** | Un recorrido animado la primera vez, cómo se usa, qué pasa con tus datos, pasarle la app a alguien y un botón para borrar todo. |
 
 ## Cómo funciona
 
@@ -106,6 +106,7 @@ app/src/main/java/com/lumacontrol/filtro/
   OtherActivity, DocText  documentos y audios
   Media, Bin, Vault   acceso a archivos, papelera y bóveda
   Backup, Box, Keys   copia de seguridad, formato del archivo, reconocer las fotos en otro celular
+  WelcomeActivity, HelpActivity  bienvenida, ayuda y compartir
 ```
 
 Más detalle en [ARQUITECTURA.md](ARQUITECTURA.md).
@@ -114,7 +115,7 @@ Más detalle en [ARQUITECTURA.md](ARQUITECTURA.md).
 
 - **Acceso a todos los archivos:** leer la carpeta de WhatsApp.
 - **Notificaciones:** saber de qué chat viene cada foto.
-- **Accesibilidad** (opcional): exportar los chats de WhatsApp de forma automática.
+- **Accesibilidad** (opcional): exportar los chats de WhatsApp de forma automática. Se apaga sola al terminar.
 - **Huella:** abrir la bóveda.
 
 ## Antes de confiarle tus fotos
