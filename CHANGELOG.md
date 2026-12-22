@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.3 · 2026-12-22
+- Aviso cuando hay versión nueva: una vez al día mira las publicaciones de LumaBright en GitHub, sin mandar datos. También en Ayuda › Buscar versión nueva.
+
 ## 1.2.1 · 2026-12-21
 - Al abrir ya no carga el modelo de IA: usa unos 500 MB menos de memoria. Se carga al buscar o analizar y se descarga solo un minuto después.
 - La app pesa la mitad: solo trae las piezas para teléfonos de 64 bits (arm64).
