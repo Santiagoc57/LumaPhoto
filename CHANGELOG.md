@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.4 · 2026-12-22
+- Al deslizar, la foto se inclina y muestra ✓ o ✕ antes de soltarla.
+- Una esfera gira mientras analiza.
+
 ## 1.3 · 2026-12-22
 - Aviso cuando hay versión nueva: una vez al día mira las publicaciones de LumaBright en GitHub, sin mandar datos. También en Ayuda › Buscar versión nueva.
 
